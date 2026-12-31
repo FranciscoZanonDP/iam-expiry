@@ -23,3 +23,29 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: warn
+        uses: ./
+        with:
+          input-file: tests/sample.json
+          fail: "false"
+      - id: fail
+        uses: ./
+        continue-on-error: true
+        with:
+          input-file: tests/sample.json
+          tags: review-by
+      - name: Check the results
+        env:
+          WARN: ${{ steps.warn.outcome }} ${{ steps.warn.outputs.overdue }} ${{ steps.warn.outputs.expired }}
+          FAIL: ${{ steps.fail.outcome }} ${{ steps.fail.outputs.overdue }} ${{ steps.fail.outputs.expired }}
+        run: |
+          echo "warn: $WARN / fail: $FAIL"
+          test "$WARN" = "success 1 1"
+          test "$FAIL" = "failure 2 1"

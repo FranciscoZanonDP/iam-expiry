@@ -41,6 +41,46 @@ python3 iam_expiry.py --input iam.json
 
 That file describes every permission in the account. Don't commit it.
 
+## GitHub Action
+
+Runs the scan on a schedule and fails the job when something needs attention, so GitHub notifies you.
+
+**Use it in a private repository.** The log and the job summary list user, role and policy names.
+
+```yaml
+name: IAM expiry
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::111122223333:role/iam-expiry
+          aws-region: us-east-1
+      - uses: FranciscoZanonDP/iam-expiry@v1
+        with:
+          days: 14
+```
+
+The role needs one permission, `iam:GetAccountAuthorizationDetails` on `*`, and a trust policy for [GitHub OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws).
+
+| Input | Default | |
+| --- | --- | --- |
+| `days` | `14` | Report access that ends within this many days. |
+| `tags` | | Other tag keys that hold an expiry date, separated by commas or new lines. |
+| `fail` | `true` | Fail the job if anything is overdue, expired or ending soon. |
+| `input-file` | | Read saved data instead of calling AWS. |
+
+The outputs `overdue`, `expired` and `soon` hold the number of each. The runner needs Python 3.10+ and the AWS CLI, which GitHub's Ubuntu runners include.
+
 ## Statuses
 
 | Status | Meaning |

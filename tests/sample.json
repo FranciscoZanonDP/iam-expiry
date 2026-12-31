@@ -1,0 +1,27 @@
+{
+  "UserDetailList": [
+    {
+      "UserName": "contractor-ana",
+      "UserPolicyList": [
+        {
+          "PolicyName": "db-tunnel",
+          "PolicyDocument": {
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "ssm:StartSession",
+                "Resource": "*",
+                "Condition": {"DateLessThan": {"aws:CurrentTime": "2020-01-01T00:00:00Z"}}
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {"UserName": "vendor-audit", "Tags": [{"Key": "expires", "Value": "2020-01-01"}]},
+    {"UserName": "vendor-old", "Tags": [{"Key": "review-by", "Value": "2020-01-01"}]}
+  ],
+  "RoleDetailList": [],
+  "GroupDetailList": [],
+  "Policies": []
+}

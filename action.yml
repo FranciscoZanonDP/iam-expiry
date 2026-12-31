@@ -1,0 +1,43 @@
+name: iam-expiry
+description: List time-limited AWS IAM access that expired, is about to end, or was never cleaned up. Read-only.
+author: FranciscoZanonDP
+branding:
+  icon: clock
+  color: orange
+
+inputs:
+  days:
+    description: Report access that ends within this many days.
+    default: "14"
+  tags:
+    description: Other tag keys that hold an expiry date, separated by commas or new lines.
+    default: ""
+  fail:
+    description: Fail the job if anything is overdue, expired or ending soon.
+    default: "true"
+  input-file:
+    description: Read saved get-account-authorization-details output instead of calling AWS.
+    default: ""
+
+outputs:
+  overdue:
+    description: How many should have ended, but AWS does not enforce it.
+    value: ${{ steps.scan.outputs.overdue }}
+  expired:
+    description: How many already ended and can be cleaned up.
+    value: ${{ steps.scan.outputs.expired }}
+  soon:
+    description: How many end within the given days.
+    value: ${{ steps.scan.outputs.soon }}
+
+runs:
+  using: composite
+  steps:
+    - id: scan
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/github_action.py"
+      env:
+        IAM_EXPIRY_DAYS: ${{ inputs.days }}
+        IAM_EXPIRY_TAGS: ${{ inputs.tags }}
+        IAM_EXPIRY_FAIL: ${{ inputs.fail }}
+        IAM_EXPIRY_INPUT_FILE: ${{ inputs.input-file }}

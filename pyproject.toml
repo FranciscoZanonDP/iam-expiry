@@ -1,6 +1,6 @@
 [project]
 name = "iam-expiry"
-version = "0.1.0"
+version = "1.0.0"
 description = "List time-limited AWS IAM access: what expired, what is about to, and what never got cleaned up. Read-only."
 readme = "README.md"
 license = "MIT"
