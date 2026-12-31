@@ -1,0 +1,22 @@
+[project]
+name = "iam-expiry"
+version = "0.1.0"
+description = "List time-limited AWS IAM access: what expired, what is about to, and what never got cleaned up. Read-only."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+iam-expiry = "iam_expiry:main"
+
+[project.urls]
+Repository = "https://github.com/FranciscoZanonDP/iam-expiry"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+include = ["iam_expiry.py"]
